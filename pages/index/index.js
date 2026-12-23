@@ -254,6 +254,11 @@ Page({
     this._changeTimes = 0
     this._spinTimes = 0
 
+    wx.showShareMenu({
+      withShareTicket: true,
+      menus: ['shareAppMessage', 'shareTimeline'],
+    })
+
     wx.getSystemInfo({
       success: function (res) {
         that.setData({
@@ -272,6 +277,20 @@ Page({
       }
     }
     this.loadRemoteData()
+  },
+
+  onShareAppMessage() {
+    return {
+      title: '今天吃什么？点一下帮你决定',
+      path: '/pages/index/index',
+    }
+  },
+
+  onShareTimeline() {
+    return {
+      title: '今天吃什么？点一下帮你决定',
+      query: '',
+    }
   },
 
   onPullDownRefresh() {
