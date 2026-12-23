@@ -1,9 +1,65 @@
-const menuData = require('../../data/menu.js')
-const menuListData = require('../../data/menu_list.js')
-const tipsData = require('../../data/tips.js')
+const Config = require('../../utils/config.js')
+const localMenuData = require('../../data/menu.js')
+const localMenuListData = require('../../data/menu_list.js')
+const localTipsData = require('../../data/tips.js')
 
-const MENU_BY_TABLE = {
-  menu: menuData,
+const CACHE_KEY = 'wfll_static_data'
+let menuByTable = { menu: localMenuData }
+
+function normalizeMenuList(list) {
+  if (!Array.isArray(list)) return []
+  return list
+    .filter(function (item) { return item && item.menu_name && item.table_name })
+    .map(function (item, index) {
+      return {
+        id: item.id !== undefined ? item.id : index,
+        menu_name: item.menu_name,
+        table_name: item.table_name,
+        disabled: item.disabled !== undefined ? item.disabled : 0,
+      }
+    })
+}
+
+function normalizeMenus(menus) {
+  var result = {}
+  if (!menus || typeof menus !== 'object') return result
+  Object.keys(menus).forEach(function (tableName) {
+    var list = menus[tableName]
+    if (!Array.isArray(list)) return
+    result[tableName] = list
+      .map(function (item, index) {
+        if (typeof item === 'string') {
+          return { id: index, name: item }
+        }
+        if (!item) return null
+        var name = item.name || item.menu_name || item.title
+        if (!name) return null
+        return {
+          id: item.id !== undefined ? item.id : index,
+          name: name,
+        }
+      })
+      .filter(Boolean)
+  })
+  return result
+}
+
+function normalizeTips(list) {
+  if (!Array.isArray(list)) return []
+  return list
+    .map(function (item, index) {
+      if (typeof item === 'string') {
+        return { id: index, tips: item }
+      }
+      if (!item) return null
+      var text = item.tips || item.text || item.content
+      if (!text) return null
+      return {
+        id: item.id !== undefined ? item.id : index,
+        tips: text,
+      }
+    })
+    .filter(Boolean)
 }
 
 Page({
@@ -25,6 +81,94 @@ Page({
     picker_id: 0,
     pickeyisShow: true,
     table_name: 'menu',
+  },
+
+  applyData(payload) {
+    if (!payload || typeof payload !== 'object') {
+      throw new Error('invalid data')
+    }
+    var menuList = normalizeMenuList(payload.menu_list)
+    var menus = normalizeMenus(payload.menus)
+    var tips = normalizeTips(payload.tips)
+    if (!menuList.length || !Object.keys(menus).length) {
+      throw new Error('empty data')
+    }
+
+    menuByTable = menus
+    var selectedIndex = 0
+    for (var i = 0; i < menuList.length; i++) {
+      if (menuList[i].table_name === this.data.table_name) {
+        selectedIndex = i
+        break
+      }
+    }
+    if (!menus[menuList[selectedIndex].table_name]) {
+      selectedIndex = 0
+    }
+    var selected = menuList[selectedIndex]
+    if (!menus[selected.table_name]) {
+      throw new Error('menu table not found')
+    }
+
+    clearTimeout(this.data.that)
+    this.setData({
+      tips: tips,
+      menu_list: menuList,
+      picker_id: selectedIndex,
+      table_name: selected.table_name,
+      menu: '点击开始',
+      isShow: true,
+      times: 0,
+      clicktimes: 0,
+      btnable: false,
+    })
+    this.getMenuRequest()
+  },
+
+  applyLocalData() {
+    this.applyData({
+      menu_list: localMenuListData,
+      menus: { menu: localMenuData },
+      tips: localTipsData,
+    })
+  },
+
+  loadRemoteData(done, notify) {
+    var that = this
+    if (!Config.DATA_URL) {
+      if (done) done()
+      return
+    }
+    var sep = Config.DATA_URL.indexOf('?') === -1 ? '?' : '&'
+    wx.request({
+      url: Config.DATA_URL + sep + 't=' + Date.now(),
+      method: 'GET',
+      timeout: 8000,
+      header: {
+        'Cache-Control': 'no-cache',
+      },
+      success: function (res) {
+        if (res.statusCode !== 200 || !res.data) {
+          if (notify) wx.showToast({ title: '更新失败，使用本地数据', icon: 'none' })
+          return
+        }
+        try {
+          that.applyData(res.data)
+          wx.setStorageSync(CACHE_KEY, res.data)
+          if (notify) wx.showToast({ title: '已更新', icon: 'success' })
+        } catch (err) {
+          console.warn('远程数据格式错误，继续使用本地数据', err)
+          if (notify) wx.showToast({ title: '数据格式错误', icon: 'none' })
+        }
+      },
+      fail: function (err) {
+        console.warn('远程数据加载失败，继续使用本地数据', err)
+        if (notify) wx.showToast({ title: '更新失败，使用本地数据', icon: 'none' })
+      },
+      complete: function () {
+        if (done) done()
+      },
+    })
   },
 
   click() {
@@ -108,7 +252,7 @@ Page({
   },
 
   getMenuRequest() {
-    var list = MENU_BY_TABLE[this.data.table_name] || []
+    var list = menuByTable[this.data.table_name] || []
     var names = list.map(function (item) { return item.name })
     this.setData({
       menus: names,
@@ -158,11 +302,23 @@ Page({
       },
     })
 
-    this.setData({
-      tips: tipsData,
-      menu_list: menuListData,
-    })
-    this.getMenuRequest()
+    this.applyLocalData()
+
+    var cached = wx.getStorageSync(CACHE_KEY)
+    if (cached) {
+      try {
+        this.applyData(cached)
+      } catch (err) {
+        wx.removeStorageSync(CACHE_KEY)
+      }
+    }
+    this.loadRemoteData()
+  },
+
+  onPullDownRefresh() {
+    this.loadRemoteData(function () {
+      wx.stopPullDownRefresh()
+    }, true)
   },
 
   onUnload() {
