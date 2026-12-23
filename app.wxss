@@ -1,0 +1,28 @@
+/**app.wxss**/
+.container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 200rpx 0;
+  box-sizing: border-box;
+} 
+
+/* "tabBar": {
+  "selectedColor": "#33a3dc",
+  "list": [
+    {
+      "pagePath": "pages/index/index",
+      "text": "正常版",
+      "iconPath": "/images/home1.png",
+      "selectedIconPath": "/images/home1.png"
+    },
+    {
+      "pagePath": "pages/takeout/index",
+      "text": "外卖版",
+      "iconPath": "/images/home2.png",
+      "selectedIconPath": "/images/home2.png"
+    }
+  ]
+}, */

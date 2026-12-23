@@ -1,0 +1,52 @@
+<!-- <view data-operation="{{-1}}" >
+  {{num}}
+</view> -->
+<view class="bkg">
+  <button bindtap="showFrame" class="btn1" style="width:180rpx;height:80rpx;font-size:35rpx">建议</button>
+
+  <view animation="{{animationData}}" class="buydes-dialog-container" style="height:{{frameRate*windowHeight}}px" wx:if="{{showModalStatus}}">
+    <view bindtap="hideFrame" class="shouqi">收起</view>
+
+    <scroll-view scroll-into-view="{{scrollintoview}}" style="height:{{0.55*frameRate*windowHeight}}px" class="scroll-view" scroll-y="true">
+      <view wx:for="{{comment}}" wx:key="id" style="display:flex;flex-direction:row">
+        <image class="img" src="{{item.avatarUrl}}" mode="" />
+        <view class="invite">{{item.comment}}</view>
+      </view>
+      <view id="scrollBottom"></view>
+    </scroll-view>
+
+    <textarea bindinput="receive_textarea" class="input" style="bottom:{{0.05*frameRate*windowHeight}}px;height:{{0.2*frameRate*windowHeight}}px" cursor-spacing="140" placeholder="请输入" value="{{textarea}}" />
+    <view>
+      <button class="fabiao" style="width:180rpx;height:80rpx;font-size:35rpx;bottom:{{0.06*frameRate*windowHeight}}px;" bindtap="subComment" formType="submit">提交</button>
+    </view>
+  </view>
+
+  <view class="menu" style="z-index: 499;height:{{windowHeight*0.38}}px;" />
+  <view class="menu">
+    <view>
+      <view>
+        <text style="z-index: 599;font-size: 35px;font-weight:bold;">{{menu}}</text>
+      </view>
+    </view>
+  </view>
+  <view class="menu" style="z-index: 599;width:{{windowWidth}}px;">
+    <view wx:if="{{isShow}}">
+      <button bindtap="click" disabled="{{btnable}}" class="btn">开始</button>
+    </view>
+    <view wx:else>
+      <button bindtap="stop" class="btn">暂停</button>
+    </view>
+  </view>
+  <view class="menu" style="z-index: 499;height:{{windowHeight*0.01}}px;" />
+  <view class="menu" style="z-index: 599;width:{{windowWidth}}px;">
+    <picker wx:if="{{pickeyisShow}}" class="picker" style="margin:0 {{windowWidth*0.2}}px 0 {{windowWidth*0.2}}px" range="{{menu_list}}" range-key="{{'menu_name'}}" value="" data-selecthx="{{menu_list[1].menu_name}}" bindchange="pickerFunc">
+      选择版本: {{menu_list[picker_id].menu_name}}
+    </picker>
+  </view>
+</view>
+
+<view class="bkg" style="z-index:0;background:white;display:flex;flex-direction:row">
+  <view wx:for="{{bkgMenus}}" wx:key="id">
+    <view class="_opacity{{item.opacity}}" style="position:absolute;left:{{item.left}}%;top:{{item.top}}%;color:{{item.color}};font-size:{{item.font}}px">{{item.menu}}</view>
+  </view>
+</view>
