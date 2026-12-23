@@ -1,8 +1,6 @@
 {
   "pages": [
-    "pages/index/index",
-    "pages/logs/logs",
-    "pages/takeout/index"
+    "pages/index/index"
   ],
   "window": {
     "backgroundTextStyle": "light",
@@ -12,5 +10,4 @@
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json"
-
 }

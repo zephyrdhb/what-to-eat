@@ -1,26 +1,4 @@
-<!-- <view data-operation="{{-1}}" >
-  {{num}}
-</view> -->
 <view class="bkg">
-  <button bindtap="showFrame" class="btn1" style="width:180rpx;height:80rpx;font-size:35rpx">建议</button>
-
-  <view animation="{{animationData}}" class="buydes-dialog-container" style="height:{{frameRate*windowHeight}}px" wx:if="{{showModalStatus}}">
-    <view bindtap="hideFrame" class="shouqi">收起</view>
-
-    <scroll-view scroll-into-view="{{scrollintoview}}" style="height:{{0.55*frameRate*windowHeight}}px" class="scroll-view" scroll-y="true">
-      <view wx:for="{{comment}}" wx:key="id" style="display:flex;flex-direction:row">
-        <image class="img" src="{{item.avatarUrl}}" mode="" />
-        <view class="invite">{{item.comment}}</view>
-      </view>
-      <view id="scrollBottom"></view>
-    </scroll-view>
-
-    <textarea bindinput="receive_textarea" class="input" style="bottom:{{0.05*frameRate*windowHeight}}px;height:{{0.2*frameRate*windowHeight}}px" cursor-spacing="140" placeholder="请输入" value="{{textarea}}" />
-    <view>
-      <button class="fabiao" style="width:180rpx;height:80rpx;font-size:35rpx;bottom:{{0.06*frameRate*windowHeight}}px;" bindtap="subComment" formType="submit">提交</button>
-    </view>
-  </view>
-
   <view class="menu" style="z-index: 499;height:{{windowHeight*0.38}}px;" />
   <view class="menu">
     <view>
@@ -39,7 +17,7 @@
   </view>
   <view class="menu" style="z-index: 499;height:{{windowHeight*0.01}}px;" />
   <view class="menu" style="z-index: 599;width:{{windowWidth}}px;">
-    <picker wx:if="{{pickeyisShow}}" class="picker" style="margin:0 {{windowWidth*0.2}}px 0 {{windowWidth*0.2}}px" range="{{menu_list}}" range-key="{{'menu_name'}}" value="" data-selecthx="{{menu_list[1].menu_name}}" bindchange="pickerFunc">
+    <picker wx:if="{{pickeyisShow}}" class="picker" style="margin:0 {{windowWidth*0.2}}px 0 {{windowWidth*0.2}}px" range="{{menu_list}}" range-key="{{'menu_name'}}" value="{{picker_id}}" bindchange="pickerFunc">
       选择版本: {{menu_list[picker_id].menu_name}}
     </picker>
   </view>
