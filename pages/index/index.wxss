@@ -75,7 +75,6 @@
 .picker {
   margin: 0 20%;
   background: rgb(245, 238, 239);
-  border: 2px solid rgb(235, 129, 146);
   border-radius: 5px;
   font-size: 20px;
 }
