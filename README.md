@@ -1,14 +1,24 @@
 # what-to-eat
 
-静态微信小程序「吃点什么呢？」。菜单、菜谱、提示语不再依赖后端接口，启动时从远程 `data.json` 加载，失败时回退到本地内置数据。
+静态微信小程序「吃点什么呢？」。菜单、菜谱、提示语全部来自远程 `data.json`，启动时拉取并写入本地缓存；离线或请求失败时使用上次缓存。
 
-## 远程数据
+## 数据读取位置
 
-- 远程地址配置在 `utils/config.js` 的 `DATA_URL`
-- 默认使用 jsDelivr 托管本仓库的 `data.json`
-- 修改仓库根目录 `data.json` 并推送即可更新菜单/菜谱/提示语
-- 生产环境建议替换为自己的静态托管（腾讯云 COS/OSS + CDN、Cloudflare Pages 等），并把域名加入小程序后台的 `request 合法域名`
-- 页面支持下拉刷新远程数据；请求失败会继续使用本地缓存或 `data/*.js` 默认数据
+- 数据源文件：根目录 `data.json`
+- 远程地址配置：`utils/config.js` 的 `DATA_URL`
+- 请求与渲染逻辑：`pages/index/index.js` 的 `loadRemoteData` / `applyData`
+
+## 更新数据
+
+直接修改仓库根目录的 `data.json` 并推送即可。页面支持下拉刷新远程数据。
+
+默认地址使用 jsDelivr 托管本仓库的 `data.json`：
+
+```text
+https://cdn.jsdelivr.net/gh/zephyrdhb/what-to-eat@main/data.json
+```
+
+生产环境建议换成自己的静态托管（腾讯云 COS/OSS + CDN、Cloudflare Pages 等），并把域名加入小程序后台的 `request 合法域名`。
 
 ## 数据结构
 

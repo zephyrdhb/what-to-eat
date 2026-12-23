@@ -2,6 +2,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+}
+
+.title {
+  z-index: 599;
+  font-size: 35px;
+  font-weight: bold;
 }
 
 .btn {
@@ -58,10 +65,17 @@
   z-index: 1;
 }
 
+.bg-layer {
+  z-index: 0;
+  background: #ffffff;
+  display: flex;
+  flex-direction: row;
+}
+
 .picker {
   margin: 0 20%;
   background: rgb(245, 238, 239);
-  border: 2px rgb(235, 129, 146);
+  border: 2px solid rgb(235, 129, 146);
   border-radius: 5px;
   font-size: 20px;
 }

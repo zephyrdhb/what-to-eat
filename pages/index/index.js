@@ -1,10 +1,6 @@
 const Config = require('../../utils/config.js')
-const localMenuData = require('../../data/menu.js')
-const localMenuListData = require('../../data/menu_list.js')
-const localTipsData = require('../../data/tips.js')
 
-const CACHE_KEY = 'wfll_static_data'
-let menuByTable = { menu: localMenuData }
+const CACHE_KEY = 'what_to_eat_data'
 
 function normalizeMenuList(list) {
   if (!Array.isArray(list)) return []
@@ -28,16 +24,11 @@ function normalizeMenus(menus) {
     if (!Array.isArray(list)) return
     result[tableName] = list
       .map(function (item, index) {
-        if (typeof item === 'string') {
-          return { id: index, name: item }
-        }
+        if (typeof item === 'string') return { id: index, name: item }
         if (!item) return null
         var name = item.name || item.menu_name || item.title
         if (!name) return null
-        return {
-          id: item.id !== undefined ? item.id : index,
-          name: name,
-        }
+        return { id: item.id !== undefined ? item.id : index, name: name }
       })
       .filter(Boolean)
   })
@@ -48,16 +39,11 @@ function normalizeTips(list) {
   if (!Array.isArray(list)) return []
   return list
     .map(function (item, index) {
-      if (typeof item === 'string') {
-        return { id: index, tips: item }
-      }
+      if (typeof item === 'string') return { id: index, tips: item }
       if (!item) return null
       var text = item.tips || item.text || item.content
       if (!text) return null
-      return {
-        id: item.id !== undefined ? item.id : index,
-        tips: text,
-      }
+      return { id: item.id !== undefined ? item.id : index, tips: text }
     })
     .filter(Boolean)
 }
@@ -71,12 +57,8 @@ Page({
     menu_list: [],
     windowHeight: 0,
     windowWidth: 0,
-    clicktimes: 0,
-    changetimes: 0,
     btnable: false,
     menu: '点击开始',
-    times: 0,
-    that: {},
     isShow: true,
     picker_id: 0,
     pickeyisShow: true,
@@ -94,7 +76,6 @@ Page({
       throw new Error('empty data')
     }
 
-    menuByTable = menus
     var selectedIndex = 0
     for (var i = 0; i < menuList.length; i++) {
       if (menuList[i].table_name === this.data.table_name) {
@@ -110,7 +91,12 @@ Page({
       throw new Error('menu table not found')
     }
 
-    clearTimeout(this.data.that)
+    this._menusByTable = menus
+    this._clickTimes = 0
+    this._spinTimes = 0
+    clearTimeout(this._timer)
+    this._timer = null
+
     this.setData({
       tips: tips,
       menu_list: menuList,
@@ -118,19 +104,9 @@ Page({
       table_name: selected.table_name,
       menu: '点击开始',
       isShow: true,
-      times: 0,
-      clicktimes: 0,
       btnable: false,
     })
     this.getMenuRequest()
-  },
-
-  applyLocalData() {
-    this.applyData({
-      menu_list: localMenuListData,
-      menus: { menu: localMenuData },
-      tips: localTipsData,
-    })
   },
 
   loadRemoteData(done, notify) {
@@ -144,12 +120,10 @@ Page({
       url: Config.DATA_URL + sep + 't=' + Date.now(),
       method: 'GET',
       timeout: 8000,
-      header: {
-        'Cache-Control': 'no-cache',
-      },
+      header: { 'Cache-Control': 'no-cache' },
       success: function (res) {
         if (res.statusCode !== 200 || !res.data) {
-          if (notify) wx.showToast({ title: '更新失败，使用本地数据', icon: 'none' })
+          if (notify) wx.showToast({ title: '更新失败，继续使用缓存', icon: 'none' })
           return
         }
         try {
@@ -157,13 +131,13 @@ Page({
           wx.setStorageSync(CACHE_KEY, res.data)
           if (notify) wx.showToast({ title: '已更新', icon: 'success' })
         } catch (err) {
-          console.warn('远程数据格式错误，继续使用本地数据', err)
+          console.warn('远程数据格式错误', err)
           if (notify) wx.showToast({ title: '数据格式错误', icon: 'none' })
         }
       },
       fail: function (err) {
-        console.warn('远程数据加载失败，继续使用本地数据', err)
-        if (notify) wx.showToast({ title: '更新失败，使用本地数据', icon: 'none' })
+        console.warn('远程数据加载失败', err)
+        if (notify) wx.showToast({ title: '更新失败，继续使用缓存', icon: 'none' })
       },
       complete: function () {
         if (done) done()
@@ -172,9 +146,9 @@ Page({
   },
 
   click() {
-    this.data.clicktimes += 1
+    this._clickTimes += 1
     var tipslen = this.data.tips.length
-    if (this.data.clicktimes == 5) {
+    if (this._clickTimes == 5) {
       this.stop()
       if (tipslen > 0) {
         wx.showModal({
@@ -182,9 +156,7 @@ Page({
           content: this.data.tips[parseInt(tipslen * Math.random())].tips,
         })
       }
-      this.setData({
-        btnable: 'disabled',
-      })
+      this.setData({ btnable: 'disabled' })
     } else {
       this.start()
     }
@@ -193,66 +165,60 @@ Page({
   start() {
     var length = this.data.menulen
     if (!length) return
-    this.setData({
-      isShow: false,
-    })
-    this.data.times += 1
+    this.setData({ isShow: false })
+    this._spinTimes += 1
     this.setData({
       menu: this.data.menus[parseInt(length * Math.random())],
     })
-    if (this.data.times == 500) {
-      clearTimeout(this.data.that)
-      this.setData({
-        times: 0,
-      })
+    if (this._spinTimes == 500) {
+      clearTimeout(this._timer)
+      this._timer = null
+      this._spinTimes = 0
       return
     }
-    this.data.that = setTimeout(this.start.bind(this), 70)
+    this._timer = setTimeout(this.start.bind(this), 70)
   },
 
   stop() {
+    clearTimeout(this._timer)
+    this._timer = null
     this.setData({
       menu: this.data.menu,
       isShow: true,
-      times: 0,
     })
-    clearTimeout(this.data.that)
   },
 
   pickerFunc(e) {
-    this.data.changetimes += 1
-    if (this.data.changetimes == 6) {
+    this._changeTimes = (this._changeTimes || 0) + 1
+    if (this._changeTimes == 6) {
       wx.showModal({
         title: '非常温馨的提示',
         content: '好了 好了，别换那么多次版本了，适可而止',
       })
     }
-    if (this.data.changetimes == 9) {
+    if (this._changeTimes == 9) {
       wx.showModal({
         title: '非常温馨的提示',
         content: '说了不听，还换？告辞[抱拳]',
       })
-      this.setData({
-        pickeyisShow: false,
-      })
+      this.setData({ pickeyisShow: false })
     }
-    this.setData({
-      picker_id: e.detail.value,
-    })
+    this.setData({ picker_id: e.detail.value })
     var selected = this.data.menu_list[this.data.picker_id]
     if (!selected) return
     this.stop()
+    this._clickTimes = 1
+    this._spinTimes = 0
     this.setData({
       table_name: selected.table_name,
       menu: '点击开始',
       isShow: true,
-      clicktimes: 1,
     })
     this.getMenuRequest()
   },
 
   getMenuRequest() {
-    var list = menuByTable[this.data.table_name] || []
+    var list = (this._menusByTable && this._menusByTable[this.data.table_name]) || []
     var names = list.map(function (item) { return item.name })
     this.setData({
       menus: names,
@@ -264,47 +230,38 @@ Page({
   randomBkg() {
     var data = this.data.menus
     var bkgMenus = []
-    for (var i = 0; i < data.length; i++) {
-      var bkgmenu = {}
-      bkgmenu.id = i
-      var left1 = Math.random() * 10
-      var left2 = Math.random() * 25 + 35
-
-      var left = [left1, left2]
-      var top1 = Math.random() * 33
-      var top2 = Math.random() * 33 + 57
-      var top = [top1, top2]
-
-      bkgmenu.left = left[Math.floor(Math.random() * 2)]
-      bkgmenu.top = top[Math.floor(Math.random() * 2)]
+    for (var i = 0; i < data.length && i <= 50; i++) {
+      var left = Math.random() * 2 > 1 ? Math.random() * 10 : Math.random() * 25 + 35
+      var top = Math.random() * 2 > 1 ? Math.random() * 33 : Math.random() * 33 + 57
       var col = '#'
       for (var j = 0; j < 6; j++) col += parseInt(Math.random() * 16).toString(16)
-      bkgmenu.color = col
-      bkgmenu.menu = data[i]
-      bkgmenu.font = this.data.windowWidth / 30 + Math.random() * 20
-      bkgmenu.opacity = Math.floor(Math.random() * 4 + 1)
-      bkgmenu.style = 'position:absolute;left:' + bkgmenu.left + '%;top:' + bkgmenu.top +
-        '%;color:' + bkgmenu.color + ';font-size:' + bkgmenu.font + 'px'
-      bkgMenus.push(bkgmenu)
-      if (i == 50) break
+      var font = this.data.windowWidth / 30 + Math.random() * 20
+      bkgMenus.push({
+        id: i,
+        menu: data[i],
+        opacity: Math.floor(Math.random() * 4 + 1),
+        style: 'position:absolute;left:' + left + '%;top:' + top +
+          '%;color:' + col + ';font-size:' + font + 'px',
+      })
     }
-    this.setData({
-      bkgMenus: bkgMenus,
-    })
+    this.setData({ bkgMenus: bkgMenus })
   },
 
   onLoad() {
-    const that = this
+    var that = this
+    this._timer = null
+    this._clickTimes = 0
+    this._changeTimes = 0
+    this._spinTimes = 0
+
     wx.getSystemInfo({
-      success(res) {
+      success: function (res) {
         that.setData({
           windowHeight: res.windowHeight,
           windowWidth: res.screenWidth,
         })
       },
     })
-
-    this.applyLocalData()
 
     var cached = wx.getStorageSync(CACHE_KEY)
     if (cached) {
@@ -324,6 +281,6 @@ Page({
   },
 
   onUnload() {
-    clearTimeout(this.data.that)
+    clearTimeout(this._timer)
   },
 })

@@ -1,13 +1,9 @@
 <view class="bkg">
-  <view class="menu" style="z-index: 499;height:{{windowHeight*0.38}}px;" />
+  <view style="height:{{windowHeight*0.38}}px"></view>
   <view class="menu">
-    <view>
-      <view>
-        <text style="z-index: 599;font-size: 35px;font-weight:bold;">{{menu}}</text>
-      </view>
-    </view>
+    <text class="title">{{menu}}</text>
   </view>
-  <view class="menu" style="z-index: 599;width:{{windowWidth}}px;">
+  <view class="menu">
     <view wx:if="{{isShow}}">
       <button bindtap="click" disabled="{{btnable}}" class="btn">开始</button>
     </view>
@@ -15,15 +11,15 @@
       <button bindtap="stop" class="btn">暂停</button>
     </view>
   </view>
-  <view class="menu" style="z-index: 499;height:{{windowHeight*0.01}}px;" />
-  <view class="menu" style="z-index: 599;width:{{windowWidth}}px;">
-    <picker wx:if="{{pickeyisShow}}" class="picker" range="{{menu_list}}" range-key="{{'menu_name'}}" value="{{picker_id}}" bindchange="pickerFunc">
+  <view style="height:{{windowHeight*0.01}}px"></view>
+  <view class="menu" wx:if="{{pickeyisShow && menu_list.length}}">
+    <picker class="picker" range="{{menu_list}}" range-key="{{'menu_name'}}" value="{{picker_id}}" bindchange="pickerFunc">
       选择版本: {{menu_list[picker_id].menu_name}}
     </picker>
   </view>
 </view>
 
-<view class="bkg" style="z-index:0;background:white;display:flex;flex-direction:row">
+<view class="bkg bg-layer">
   <view wx:for="{{bkgMenus}}" wx:key="id">
     <view class="_opacity{{item.opacity}}" style="{{item.style}}">{{item.menu}}</view>
   </view>
