@@ -17,7 +17,7 @@
   </view>
   <view class="menu" style="z-index: 499;height:{{windowHeight*0.01}}px;" />
   <view class="menu" style="z-index: 599;width:{{windowWidth}}px;">
-    <picker wx:if="{{pickeyisShow}}" class="picker" style="margin:0 {{windowWidth*0.2}}px 0 {{windowWidth*0.2}}px" range="{{menu_list}}" range-key="{{'menu_name'}}" value="{{picker_id}}" bindchange="pickerFunc">
+    <picker wx:if="{{pickeyisShow}}" class="picker" range="{{menu_list}}" range-key="{{'menu_name'}}" value="{{picker_id}}" bindchange="pickerFunc">
       选择版本: {{menu_list[picker_id].menu_name}}
     </picker>
   </view>
@@ -25,6 +25,6 @@
 
 <view class="bkg" style="z-index:0;background:white;display:flex;flex-direction:row">
   <view wx:for="{{bkgMenus}}" wx:key="id">
-    <view class="_opacity{{item.opacity}}" style="position:absolute;left:{{item.left}}%;top:{{item.top}}%;color:{{item.color}};font-size:{{item.font}}px">{{item.menu}}</view>
+    <view class="_opacity{{item.opacity}}" style="{{item.style}}">{{item.menu}}</view>
   </view>
 </view>

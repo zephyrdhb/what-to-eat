@@ -283,6 +283,8 @@ Page({
       bkgmenu.menu = data[i]
       bkgmenu.font = this.data.windowWidth / 30 + Math.random() * 20
       bkgmenu.opacity = Math.floor(Math.random() * 4 + 1)
+      bkgmenu.style = 'position:absolute;left:' + bkgmenu.left + '%;top:' + bkgmenu.top +
+        '%;color:' + bkgmenu.color + ';font-size:' + bkgmenu.font + 'px'
       bkgMenus.push(bkgmenu)
       if (i == 50) break
     }
